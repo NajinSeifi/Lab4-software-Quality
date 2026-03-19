@@ -11,37 +11,53 @@ import com.opencsv.*;
  */
 public class App 
 {
-    public static void main( String[] args )
+    public static void main(String[] args)
     {
-		String filePath="model.csv";
-		FileReader filereader;
-		List<String[]> allData;
-		try{
-			filereader = new FileReader(filePath); 
-			CSVReader csvReader = new CSVReaderBuilder(filereader).withSkipLines(1).build(); 
-			allData = csvReader.readAll();
-		}
-		catch(Exception e){
-			System.out.println( "Error reading the CSV file" );
-			return;
-		}
-		
-		int count=0;
-		float[] y_predicted=new float[5];
-		for (String[] row : allData) { 
-			int y_true=Integer.parseInt(row[0]);
-			System.out.print(y_true);
-			for(int i=0;i<5;i++){
-				y_predicted[i]=Float.parseFloat(row[i+1]);
-				System.out.print("  \t  "+y_predicted[i]); 
-			}
-			System.out.println(); 
-			count++;
-			if (count==10){
-				break;
-			}
-		} 
+        String filePath = "model.csv";
+        FileReader filereader;
+        List<String[]> allData;
 
-	}
+        try {
+            filereader = new FileReader(filePath);
+            CSVReader csvReader = new CSVReaderBuilder(filereader).withSkipLines(1).build();
+            allData = csvReader.readAll();
+        }
+        catch(Exception e){
+            System.out.println("Error reading the CSV file");
+            return;
+        }
+
+        int correct = 0;
+        int total = 0;
+
+        for (String[] row : allData) {
+
+            int y_true = Integer.parseInt(row[0]);
+
+            // find predicted class (max probability)
+            int predictedClass = 1;
+            double maxProb = Double.parseDouble(row[1]);
+
+            for (int i = 2; i < row.length; i++) {
+                double prob = Double.parseDouble(row[i]);
+                if (prob > maxProb) {
+                    maxProb = prob;
+                    predictedClass = i; // index = class number
+                }
+            }
+
+            if (predictedClass == y_true) {
+                correct++;
+            }
+
+            total++;
+        }
+
+        double accuracy = (double) correct / total;
+
+        System.out.println("Correct: " + correct);
+        System.out.println("Total: " + total);
+        System.out.println("Accuracy: " + accuracy);
+    }
 	
 }
